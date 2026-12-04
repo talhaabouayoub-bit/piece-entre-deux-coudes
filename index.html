@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pièce entre deux coudes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de chantier, net, sans bavardage
+   IDEA: une fiche de cotation d'atelier tôlerie — le réseau dessiné, la cote à couper
+   PICTURE: deux coudes et la pièce en orange, cote d'entraxe vivante
+   COLOUR and TYPE: tôle galva, noir, pointeur orange ; Geist
+   LAYOUT: saisie à gauche, dessin + résultat à droite ; empilé sous 760px */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eceef0);--mut:light-dark(#5b6068,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--or:#ff4f00;--galva:light-dark(#b9bec5,#5d636b);--galva2:light-dark(#dfe2e6,#7d848d);--err:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:auto;padding:clamp(16px,3vw,40px) max(4vw,14px)}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 22px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:500;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+.hint{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.f{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:transparent}
+.f:focus-within{outline:2px solid var(--or);outline-offset:1px}
+.f input{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:18px;padding:11px 12px;min-height:46px;outline:none}
+.f span{padding:0 12px;color:var(--mut)}
+.f.bad{border-color:var(--err)}
+.btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button.p{background:var(--ink);color:var(--card);border-color:var(--ink);flex:1}
+button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.fig{position:relative;height:clamp(220px,34vw,320px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:10px}
+.big{font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1;color:var(--or);white-space:nowrap}
+.big small{font-size:.45em;color:var(--ink);font-weight:500}
+.mm{color:var(--mut);white-space:nowrap}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:15px;display:none}
+.msg.e{display:block;color:var(--err);border:1px solid var(--err)}
+.msg.w{display:block;border:1px solid var(--or)}
+.det{margin-top:20px}.det h2{font-size:17px;margin:0 0 6px}.calc{font-size:15px}.calc:empty+.note{margin-top:0}
+.calc div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:4px 0}
+.calc b{white-space:nowrap;font-weight:500;margin-left:auto}
+.ang:empty{display:none}.ang{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 18px;margin-top:14px;padding:12px 14px;border-radius:10px;background:light-dark(#f1f2f4,#26292d)}.ang div{display:flex;flex-direction:column}.ang b{font-size:24px;font-weight:700;white-space:nowrap}.ang span{color:var(--mut);font-size:14px}.ang p{grid-column:1/-1;margin:0;color:var(--mut);font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{min-height:38px;padding:6px 12px;font-size:15px}.chips button.on{border-color:var(--or);color:var(--or)}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){.pc{transition:all .25s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Pièce entre deux coudes</h1>
+<p class="sub">Étalonne avec une gaine connue, donne l'entraxe voulu : tu obtiens la longueur à couper.</p>
+
+<div class="grid">
+<form class="card" id="frm" novalidate>
+  <label for="base">Entraxe sans pièce<span class="hint">les deux coudes montés l'un contre l'autre</span></label>
+  <div class="f"><input id="base" inputmode="decimal" autocomplete="off" value="150"><span>mm</span></div>
+
+  <label for="gaineRef">Gaine de référence<span class="hint">longueur d'une gaine déjà posée entre les deux coudes</span></label>
+  <div class="f"><input id="gaineRef" inputmode="decimal" autocomplete="off" value="300"><span>mm</span></div>
+
+  <label for="entraxeRef">Entraxe avec cette gaine</label>
+  <div class="f"><input id="entraxeRef" inputmode="decimal" autocomplete="off" value="350"><span>mm</span></div>
+
+  <label for="entraxeVoulu">Entraxe souhaité</label>
+  <div class="f"><input id="entraxeVoulu" inputmode="decimal" autocomplete="off" value="250"><span>mm</span></div>
+
+  <label for="angle">Angle de tes coudes<span class="hint">laisse vide : l'application le calcule avec tes mesures</span></label>
+  <div class="f"><input id="angle" inputmode="decimal" autocomplete="off" placeholder="calculé automatiquement"><span>°</span></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="btns">
+    <button type="submit" class="p">Calculer</button>
+    <button type="button" id="reset">Valeurs d'exemple</button>
+  </div>
+</form>
+
+<section class="card out" aria-live="polite">
+  <div class="fig"><svg id="svg" role="img" aria-label="Schéma des deux coudes et de la pièce"></svg></div>
+  <div class="res"><span class="big" id="big">–</span><span class="mm" id="mm"></span></div>
+  <div class="ang" id="ang"></div>
+  <p class="msg" id="msg"></p>
+
+</section>
+</div>
+
+<section class="card det">
+  <h2>Détail du calcul</h2>
+  <div class="calc" id="calc"></div>
+  <p class="note">Hypothèse : l'entraxe varie linéairement avec la longueur de pièce (c'est le cas avec deux coudes de même angle : ajout = longueur × sin angle).</p>
+</section>
+</div>
+
+<script>
+{
+const ids=['base','gaineRef','entraxeRef','entraxeVoulu'];
+const ex={base:'150',gaineRef:'300',entraxeRef:'350',entraxeVoulu:'250'};
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1,m=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:m,maximumFractionDigits:d});
+const num=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.');if(!/^-?\d*\.?\d+$/.test(s))return NaN;return parseFloat(s)};
+
+try{const s=JSON.parse(localStorage.getItem('coudes-mm')||'null');if(s)[...ids,'angle'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
+
+function save(){try{const o={};[...ids,'angle'].forEach(k=>o[k]=$(k).value);localStorage.setItem('coudes-mm',JSON.stringify(o))}catch(e){}}
+
+function msg(t,cls){const m=$('msg');m.className='msg'+(cls?' '+cls:'');m.textContent=t||''}
+
+function draw(k,base,L){
+  const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const th=Math.asin(Math.min(Math.max(k||0.7071,0.05),1));
+  const S0=base/Math.sin(th),S=S0+Math.max(L||0,0);
+  const run=S*.35,dx=S*Math.cos(th),dy=S*Math.sin(th);
+  const pad=34,sc=Math.min((W-pad*2-70)/(dx+run*2),(H-pad*2)/Math.max(dy,1));
+  const tw=Math.max(10,Math.min(26,sc*120));
+  const x0=pad,yb=(H+dy*sc)/2+8,yt=yb-dy*sc;
+  const A=[x0+run*sc,yb],B=[A[0]+dx*sc,yt];
+  const ux=Math.cos(th),uy=-Math.sin(th);
+  const p1=[A[0]+ux*S0/2*sc,A[1]+uy*S0/2*sc],p2=[p1[0]+ux*Math.max(L,0)*sc,p1[1]+uy*Math.max(L,0)*sc];
+  const end=B[0]+run*sc,xd=Math.min(end+22,W-18);
+  const duct=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="butt"/>`;
+  const path=`M${x0} ${yb} L${A[0]} ${A[1]} L${B[0]} ${B[1]} L${end} ${yt}`;
+  const piece=`M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}`;
+  s.innerHTML=
+    duct(path,'var(--galva)',tw)+duct(path,'var(--galva2)',tw*.35)+
+    (L>0?duct(piece,'var(--or)',tw+2)+duct(piece,'#ffb48f',tw*.3):'')+
+    `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="6 5" opacity=".5"/>`+
+    `<g stroke="var(--ink)" stroke-width="1"><line x1="${end}" y1="${yb}" x2="${xd+6}" y2="${yb}" opacity=".4"/><line x1="${end}" y1="${yt}" x2="${xd+6}" y2="${yt}" opacity=".4"/><line x1="${xd}" y1="${yb}" x2="${xd}" y2="${yt}"/>`+
+    `<path d="M${xd-4} ${yt+8} L${xd} ${yt} L${xd+4} ${yt+8} M${xd-4} ${yb-8} L${xd} ${yb} L${xd+4} ${yb-8}" fill="none"/></g>`+
+    `<text x="${xd-8}" y="${(yb+yt)/2}" text-anchor="end" dominant-baseline="middle" font-size="13" fill="var(--mut)">entraxe</text>`;
+}
+
+let last=null;
+function calc(){
+  const v={};let bad=false;
+  ids.forEach(k=>{v[k]=num($(k).value);const b=isNaN(v[k])||v[k]<0;$(k).parentNode.classList.toggle('bad',b);if(b)bad=true});
+  save();
+  const big=$('big'),mm=$('mm'),cal=$('calc');
+  const out=(t,m)=>{big.innerHTML=t;mm.textContent=m||''};
+  const ab=$('ang');ab.innerHTML='';
+  const aS=$('angle').value.trim(),aV=num(aS),aOk=aS===''||(aV>0&&aV<=90);
+  $('angle').parentNode.classList.toggle('bad',!aOk);
+  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',aOk&&+b.dataset.a===aV));
+  if(bad){out('–');cal.innerHTML='';msg('Remplis les quatre valeurs avec des nombres positifs (virgule ou point).','e');draw(null,150,0);return}
+  if(v.gaineRef<=0){out('–');cal.innerHTML='';msg('La gaine de référence doit avoir une longueur supérieure à 0.','e');$('gaineRef').parentNode.classList.add('bad');draw(null,v.base,0);return}
+  const ajoutRef=v.entraxeRef-v.base;
+  if(ajoutRef<=0){out('–');cal.innerHTML='';msg("L'entraxe avec la gaine doit être plus grand que l'entraxe sans pièce.",'e');$('entraxeRef').parentNode.classList.add('bad');draw(null,v.base,0);return}
+  const k=ajoutRef/v.gaineRef,ajout=v.entraxeVoulu-v.base;
+  if(ajout<0){out('–');msg(`Impossible : avec ces coudes, l'entraxe minimum est ${fmt(v.base)} mm (coudes l'un contre l'autre). Il faut des coudes d'un autre angle.`,'e');$('entraxeVoulu').parentNode.classList.add('bad');cal.innerHTML='';draw(k,v.base,0);return}
+  const L=ajout/k;
+  out(`${fmt(Math.round(L),0)} <small>mm</small>`,`à couper (${fmt(L/10,1,1)} cm)`);
+  if(ajout===0)msg('Pas de pièce : monte les deux coudes directement l’un contre l’autre.','w');
+  else if(k>1)msg(`Attention : la gaine de référence ajoute plus d'entraxe (${fmt(ajoutRef)} mm) que sa propre longueur (${fmt(v.gaineRef)} mm). C'est géométriquement impossible : revérifie les mesures.`,'w');
+  else msg('');
+  const ded=k<=1?Math.asin(k)*180/Math.PI:NaN;
+  ab.innerHTML=`<div><span>Angle déduit de tes mesures</span><b>${isNaN(ded)?'incohérent':'≈ '+fmt(ded,1)+'°'}</b></div>`;
+  const std=[15,30,45,60,90],near=isNaN(ded)?null:std.reduce((a,b)=>Math.abs(b-ded)<Math.abs(a-ded)?b:a);
+  if(aS===''){
+    $('angle').placeholder=isNaN(ded)?'mesures incohérentes':'calculé : '+fmt(ded,1);
+    ab.innerHTML=`<div><span>Angle de tes coudes (calculé)</span><b>${isNaN(ded)?'incohérent':'≈ '+fmt(ded,1)+'°'}</b></div>`+(near?`<div><span>Coude standard le plus proche</span><b>${near}°</b></div>`:'');
+  }else $('angle').placeholder='calculé automatiquement';
+  let extra=isNaN(ded)?'':`<div><span>Angle des coudes</span><b>arcsin(${fmt(ajoutRef)} ÷ ${fmt(v.gaineRef)}) = ${fmt(ded,1)}°</b></div>`;
+  if(!aOk)msg("L'angle doit être compris entre 1 et 90°.",'e');
+  else if(aS!==''){
+    const kt=Math.sin(aV*Math.PI/180),Lt=ajout/kt,ecart=isNaN(ded)?Infinity:Math.abs(ded-aV);
+    ab.innerHTML+=`<div><span>Tes coudes</span><b>${fmt(aV,1)}°</b></div>`;
+    extra+=`<div><span>Théorique à ${fmt(aV,1)}°</span><b>${fmt(ajout)} ÷ sin ${fmt(aV,1)}° = ${fmt(Lt)} mm</b></div>`;
+    if(ecart>3&&ajout>0)msg(`Tes mesures donnent ${isNaN(ded)?'un rapport impossible':'≈ '+fmt(ded,0)+'°'} au lieu de ${fmt(aV,1)}°. L'écart vient d'une mesure d'entraxe imprécise ou de coudes qui ne sont pas exactement à l'angle annoncé : la longueur à couper reste celle calculée avec ta gaine de référence (${fmt(Math.round(L),0)} mm), la théorique (${fmt(Math.round(Lt),0)} mm) n'est qu'un contrôle.`,'w');
+    else if(ajout>0&&k<=1)ab.innerHTML+=`<p>Mesures cohérentes avec l'angle (écart ${fmt(ecart,1)}°)</p>`;
+  }
+  cal.innerHTML=
+    `<div><span>Ajout d'entraxe avec la gaine de référence</span><b>${fmt(v.entraxeRef)} − ${fmt(v.base)} = ${fmt(ajoutRef)} mm</b></div>`+
+    `<div><span>Ajout d'entraxe nécessaire</span><b>${fmt(v.entraxeVoulu)} − ${fmt(v.base)} = ${fmt(ajout)} mm</b></div>`+
+    `<div><span>Rapport entraxe / longueur</span><b>${fmt(ajoutRef)} ÷ ${fmt(v.gaineRef)} = ${fmt(k,3,3)}</b></div>`+
+    `<div><span>Pièce</span><b>${fmt(ajout)} × ${fmt(v.gaineRef)} ÷ ${fmt(ajoutRef)} = ${fmt(L)} mm</b></div>`+extra;
+  last=[k,v.base,L];draw(k,v.base,L);
+}
+
+$('frm').addEventListener('submit',e=>{e.preventDefault();calc()});
+[...ids,'angle'].forEach(k=>$(k).addEventListener('input',calc));
+$('chips').innerHTML=[15,30,45,60,90].map(a=>`<button type="button" data-a="${a}">${a}°</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('angle').value=$('angle').value===b.dataset.a?'':b.dataset.a;calc()});
+$('reset').addEventListener('click',()=>{ids.forEach(k=>$(k).value=ex[k]);calc()});
+const ro=new ResizeObserver(()=>{if(last)draw(...last);else calc()});ro.observe($('svg'));
+calc();
+}
+</script>
+</body>
+</html>
