@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pièce entre deux coudes</title>
+<meta name="theme-color" content="#141517">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coudes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -188,6 +194,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('reset').addEventListener('click',()=>{ids.forEach(k=>$(k).value=ex[k]);calc()});
 const ro=new ResizeObserver(()=>{if(last)draw(...last);else calc()});ro.observe($('svg'));
 calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>

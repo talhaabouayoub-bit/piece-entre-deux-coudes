@@ -1,0 +1,16 @@
+{
+  "name": "Pièce entre deux coudes",
+  "short_name": "Coudes",
+  "description": "Longueur de gaine à couper entre deux coudes pour obtenir un entraxe donné.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141517",
+  "theme_color": "#141517",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
