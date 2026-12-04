@@ -18,7 +18,7 @@
    PICTURE: deux coudes et la pièce en orange, cote d'entraxe vivante
    COLOUR and TYPE: tôle galva, noir, pointeur orange ; Geist
    LAYOUT: saisie à gauche, dessin + résultat à droite ; empilé sous 760px
-   LANGUES: français, ukrainien, polonais — dictionnaire T dans le script */
+   LANGUES: français, ukrainien, polonais, anglais — dictionnaire T dans le script */
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eceef0);--mut:light-dark(#5b6068,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--or:#ff4f00;--galva:light-dark(#b9bec5,#5d636b);--galva2:light-dark(#dfe2e6,#7d848d);--err:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -67,10 +67,11 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 <div class="wrap">
 <div class="head">
   <h1 data-t="titre">Pièce entre deux coudes</h1>
-  <div class="lang" id="lang" role="group" aria-label="Langue · Мова · Język">
+  <div class="lang" id="lang" role="group" aria-label="Langue · Мова · Język · Language">
     <button type="button" data-l="fr" lang="fr">🇫🇷 FR</button>
     <button type="button" data-l="uk" lang="uk">🇺🇦 UA</button>
     <button type="button" data-l="pl" lang="pl">🇵🇱 PL</button>
+    <button type="button" data-l="en" lang="en">🇬🇧 EN</button>
   </div>
 </div>
 <p class="sub" data-t="sous">Étalonne avec une gaine connue, donne l'entraxe voulu : tu obtiens la longueur à couper.</p>
@@ -190,10 +191,34 @@ pl:{loc:'pl-PL',titre:'Odcinek między dwoma kolanami',
  angDeduit:'Kąt wynikający z pomiarów',angCalc:'Kąt twoich kolan (obliczony)',std:'Najbliższe kolano standardowe',
  tesCoudes:'Twoje kolana',coherent:'Pomiary zgodne z kątem (odchyłka {e}°)',
  rAjoutRef:'Przyrost rozstawu osi z przewodem wzorcowym',rAjout:'Potrzebny przyrost rozstawu osi',
- rRapport:'Stosunek rozstaw osi / długość',rPiece:'Odcinek',rAngle:'Kąt kolan',rTheo:'Teoretycznie przy {a}°'}
+ rRapport:'Stosunek rozstaw osi / długość',rPiece:'Odcinek',rAngle:'Kąt kolan',rTheo:'Teoretycznie przy {a}°'},
+en:{loc:'en-GB',titre:'Duct piece between two elbows',
+ sous:'Calibrate with a known duct, enter the centre distance you need: you get the length to cut.',
+ lBase:'Centre distance without piece',hBase:'both elbows fitted directly to each other',
+ lRef:'Reference duct',hRef:'length of a duct already fitted between the two elbows',
+ lEntRef:'Centre distance with this duct',lVoulu:'Required centre distance',
+ lAngle:'Angle of your elbows',hAngle:'leave empty: the app works it out from your measurements',
+ auto:'calculated automatically',calcule:'calculated: {a}',incoh:'inconsistent measurements',
+ calculer:'Calculate',exemple:'Example values',mm:'mm',aCouper:'to cut ({c} cm)',
+ detail:'Calculation details',
+ note:'Assumption: the centre distance changes linearly with the piece length (true for two elbows of the same angle: increase = length × sin angle).',
+ schema:'Diagram of the two elbows and the piece',entraxe:'centre distance',
+ eVide:'Fill in the four values with positive numbers (comma or point).',
+ eRef:'The reference duct must be longer than 0.',
+ eEntRef:'The centre distance with the duct must be greater than without a piece.',
+ eMin:'Impossible: with these elbows the minimum centre distance is {b} mm (elbows fitted to each other). You need elbows with a different angle.',
+ wZero:'No piece needed: fit the two elbows directly to each other.',
+ wK:'Warning: the reference duct adds more centre distance ({a} mm) than its own length ({g} mm). That is geometrically impossible: check your measurements.',
+ eAngle:'The angle must be between 1 and 90°.',
+ wEcart:'Your measurements give {d} instead of {a}°. The gap comes from an inaccurate centre-distance measurement or elbows that are not exactly at the stated angle: the length to cut is still the one calculated from your reference duct ({l} mm); the theoretical one ({lt} mm) is only a check.',
+ rapportImp:'an impossible ratio',incoherent:'inconsistent',
+ angDeduit:'Angle from your measurements',angCalc:'Angle of your elbows (calculated)',std:'Nearest standard elbow',
+ tesCoudes:'Your elbows',coherent:'Measurements match the angle (difference {e}°)',
+ rAjoutRef:'Centre distance added by the reference duct',rAjout:'Centre distance to add',
+ rRapport:'Ratio centre distance / length',rPiece:'Piece',rAngle:'Elbow angle',rTheo:'Theoretical at {a}°'}
 };
 let L='fr';
-try{const s=localStorage.getItem('coudes-langue');if(T[s])L=s;else{const n=(navigator.language||'').slice(0,2);if(n==='uk'||n==='pl')L=n}}catch(e){}
+try{const s=localStorage.getItem('coudes-langue');if(T[s])L=s;else{const n=(navigator.language||'').slice(0,2);if(n==='uk'||n==='pl'||n==='en')L=n}}catch(e){}
 const t=(k,v)=>{let s=T[L][k]??T.fr[k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
 const ids=['base','gaineRef','entraxeRef','entraxeVoulu'];
